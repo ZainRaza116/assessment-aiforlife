@@ -1,0 +1,80 @@
+{
+  "info": {
+    "name": "Respiratory Backend - Minimal",
+    "_postman_id": "a1b2c3d4-0000-0000-0000-000000000000",
+    "description": "Minimal collection with auth + two endpoints",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Get Test JWT (dev)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:8000/",
+          "host": [
+            "http://localhost:8000/"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "POST /v1/events",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{jwt}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"events\": [\n    {\n      \"user_id\": \"11111111-1111-1111-1111-111111111111\",\n      \"source_id\": \"ios-watch\",\n      \"event_id\": \"aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa\",\n      \"type\": \"cough\",\n      \"ts\": \"2025-10-30T12:00:00Z\",\n      \"payload\": {}\n    }\n  ]\n}"
+        },
+        "url": {
+          "raw": "http://localhost:8000/v1/events",
+          "host": [
+            "http://localhost:8000" 
+          ],
+          "path": [
+            "v1", "events"
+          ]
+        }
+      }
+    },
+    {
+      "name": "GET /v1/plan/today",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{jwt}}"
+          }
+        ],
+        "url": {
+          "raw": "http://localhost:8000/v1/plan/today",
+          "host": [
+            "http://localhost:8000" 
+          ],
+          "path": [
+            "v1", "plan", "today"
+          ]
+        }
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "jwt",
+      "value": ""
+    }
+  ]
+}

@@ -1,0 +1,46 @@
+name: Run tests
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v3
+
+      - name: Start services
+        run: |
+          # Start Postgres and API in background
+          docker compose up -d db
+          # Wait for Postgres to be ready
+          timeout 30s bash -c 'until docker compose exec -T db pg_isready -U postgres; do sleep 1; done'
+          # Start API after DB is ready
+          docker compose up -d api
+          # Wait for API to start
+          timeout 30s bash -c 'until curl -s http://localhost:8080/v1/healthz > /dev/null; do sleep 1; done'
+
+      - name: Run migrations
+        run: |
+          # Run migrations inside API container (alembic installed there)
+          docker compose exec -T -e PYTHONPATH=/app api alembic upgrade head
+
+      - name: Run seed script
+        run: |
+          # Seed test data (idempotent)
+          docker compose exec -T -e PYTHONPATH=/app api python scripts/seed_data.py
+
+      - name: Run tests
+        run: |
+          # Run unit + integration tests inside API container
+          docker compose exec -T -e PYTHONPATH=/app api pytest -v /app/tests
+
+      - name: Print logs on failure
+        if: failure()
+        run: |
+          docker compose logs
+          docker compose ps
