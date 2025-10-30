@@ -208,13 +208,15 @@ erDiagram
         timestamp updated_at
     }
 
-    User ||--o{ Event : "has many"
-    User ||--o{ Plan : "has many"
-    
+  User ||--o{ Event : "has many"
+  User ||--o{ Plan : "has many"
+
+```
+
 ERD screenshot (auto-generated):
 
 ![ERD](docs/erd.png)
-```
+
 
 Key points about the schema:
 - All tables inherit `created_at` and `updated_at` timestamp fields
